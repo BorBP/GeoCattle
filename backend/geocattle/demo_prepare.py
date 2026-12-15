@@ -13,6 +13,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,6 +23,7 @@ from psycopg import sql
 TEMPLATE = 'geocattle_demo_template'
 LIVE = 'geocattle_demo'
 LOCK = 804193821
+CLONE_ATTEMPTS = 20
 # La página se pausa a los 15 minutos: tras 20 sin ingresos ya no queda nadie usándola.
 IDLE_MINUTES = 20
 UNSHIFTED_TABLES = ('schema_migrations',)
@@ -89,6 +91,21 @@ def build_template(admin, admin_url, version):
         db.execute('ANALYZE')
     built_at = admin.execute('SELECT clock_timestamp()').fetchone()[0]
     set_comment(admin, TEMPLATE, {'version': version, 'built_at': built_at.isoformat()})
+    # PostgreSQL no clona una base con sesiones abiertas: nadie más debe conectarse a la plantilla.
+    admin.execute(sql.SQL('ALTER DATABASE {} WITH ALLOW_CONNECTIONS false').format(sql.Identifier(TEMPLATE)))
+
+
+def clone(admin):
+    """Clona la plantilla; espera a que terminen las sesiones que el servidor aún esté cerrando."""
+    for attempt in range(CLONE_ATTEMPTS):
+        try:
+            admin.execute(sql.SQL('CREATE DATABASE {} TEMPLATE {}').format(
+                sql.Identifier(LIVE), sql.Identifier(TEMPLATE)))
+            return
+        except psycopg.errors.ObjectInUse:
+            if attempt == CLONE_ATTEMPTS - 1:
+                raise
+            time.sleep(.5)
 
 
 def seed_team():
@@ -143,7 +160,7 @@ def shift_dates(db, built_at):
 
 def restore(admin, admin_url, version, now):
     drop(admin, LIVE)
-    admin.execute(sql.SQL('CREATE DATABASE {} TEMPLATE {}').format(sql.Identifier(LIVE), sql.Identifier(TEMPLATE)))
+    clone(admin)
     with psycopg.connect(with_database(admin_url, LIVE)) as db:
         shift_dates(db, comment(admin, TEMPLATE)['built_at'])
     set_comment(admin, LIVE, {'version': version, 'restored_at': now.isoformat()})
@@ -177,6 +194,8 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['seed']:
         seed_team()
     else:
-        print('Demo:', prepare(os.environ['DEMO_ADMIN_DATABASE_URL']), file=sys.stderr)
+        started = time.monotonic()
+        outcome = prepare(os.environ['DEMO_ADMIN_DATABASE_URL'])
+        print(f'Demo: {outcome} en {time.monotonic() - started:.1f} s', file=sys.stderr)
         # La salida estándar es la URL que usará la API, con el rol restringido.
         print(app_url(os.environ['DEMO_ADMIN_DATABASE_URL'], LIVE, 'geocattle_app', os.environ['APP_DATABASE_PASSWORD']))
