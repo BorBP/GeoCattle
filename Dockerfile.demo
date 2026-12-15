@@ -1,0 +1,15 @@
+# API de la demo pública: usa bases propias en un servidor PostgreSQL con PostGIS compartido.
+# Para una instalación real usa backend/Dockerfile con Docker Compose.
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DEMO_MODE=true APP_ENV=simulation SIMULATION_ENABLED=true COOKIE_SECURE=true PORT=8080
+WORKDIR /app
+COPY backend/pyproject.toml backend/requirements.lock ./
+RUN pip install --no-cache-dir -r requirements.lock && useradd --create-home app
+COPY backend/geocattle geocattle
+COPY adapters /app/adapters
+COPY database /database
+COPY infrastructure/demo-entrypoint.sh ./
+RUN pip install --no-cache-dir --no-deps -e .
+USER app
+EXPOSE 8080
+CMD ["sh", "demo-entrypoint.sh"]

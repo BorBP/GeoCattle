@@ -17,6 +17,7 @@
 - Mantén `espejo-ssh/Dockerfile` en una versión de Alpine con soporte de seguridad.
 - `compose.mirror.yaml` (perfil `mirror`, junto a `compose.cloudflare.yaml`) pone API, worker y migración en `MIRROR_MODE=replica` y agrega `espejo-ssh` (`espejo-ssh/`): sshd sin shell ni contraseñas que solo acepta, con la clave del PC de `.runtime/espejo/authorized_keys`, reenvíos remotos a 15432 y 18084 y un reenvío local hacia `web:80` (bandeja del espejo). Vive en `default` y `tunnel-web` con la IP fija `172.30.248.19`, sin puertos publicados: el PC llega saltando desde la cuenta SSH del servidor. La llave del servidor persiste en el volumen `espejo-ssh-keys`.
 - Las unidades `geocattle-backup.*` ejecutan y rotan respaldos PostgreSQL en Debian. Ajusta las rutas y la cuenta al instalarlas. Access puede proteger la ruta exacta de lotes HTTPS de la T3. [Despliegue](../docs/DESPLIEGUE_DEBIAN_CLOUDFLARE.md)
+- `demo-entrypoint.sh` inicia la demo pública de `Dockerfile.demo`: deriva sus claves de `SESSION_SECRET`, prepara las bases y retira la conexión administrativa antes de iniciar la API. No lo uses en una instalación real.
 
 ## Verificación
 
