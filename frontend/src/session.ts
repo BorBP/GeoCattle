@@ -3,7 +3,8 @@ import { api, ApiError, createFarmDataCache, message, setApiSession, subscribeAp
 import type { Session } from './types';
 
 type Credentials = { username: string; password: string };
-type LoginAttempt = Credentials | (Credentials & { recovery_code: string }) | { challenge_token: string; code: string };
+type DemoRole = 'owner' | 'worker' | 'veterinarian';
+type LoginAttempt = { role: DemoRole } | Credentials | (Credentials & { recovery_code: string }) | { challenge_token: string; code: string };
 export type MfaChallenge = { mfa_required: true; challenge_token: string; setup_required: boolean; secret?: string; otpauth_uri?: string };
 
 function dataScope(session: Session | null) {
@@ -108,7 +109,8 @@ export function useSession(notify: (message: string) => void) {
   }
 
   async function login(attempt: LoginAttempt) {
-    const path = 'challenge_token' in attempt ? '/auth/mfa/verify'
+    const path = 'role' in attempt ? '/auth/demo'
+      : 'challenge_token' in attempt ? '/auth/mfa/verify'
       : 'recovery_code' in attempt ? '/auth/mfa/recovery-login' : '/auth/login';
     const result = await write<Session | MfaChallenge>(path, attempt);
     if (!('mfa_required' in result)) acceptSession(result);

@@ -289,6 +289,9 @@ app.include_router(herd_router)
 app.include_router(field_router)
 app.include_router(field_reports_router)
 app.include_router(auth_v3_router)
+if settings().demo_mode:
+    from .demo import router as demo_router
+    app.include_router(demo_router)
 app.include_router(operation_auth_router)
 app.include_router(account_auth_router)
 app.include_router(v3_router)

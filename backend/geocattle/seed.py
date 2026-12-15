@@ -26,9 +26,9 @@ def main():
         db.add(owner);db.add(RuleSettings(farm_id=farm.id,temperature_enabled=False,activity_enabled=False,proximity_enabled=False));db.flush()
         now=utcnow();since=now-timedelta(hours=24)
         sectors=[];fences=[]
-        # Chilean WGS84 synthetic polygons. No claims about a real farm boundary.
+        # Chilean WGS84 synthetic polygons in a rural area near Vilcún. No claims about a real farm boundary.
         for idx,name in enumerate(["Potrero Norte","Potrero Centro","Potrero Sur"]):
-            west=-72.65+idx*0.012;south=-38.75
+            west=-72.33+idx*0.012;south=-38.85
             sector=Sector(id=uuid4(),farm_id=farm.id,name=name);db.add(sector);db.flush()
             geometry={"type":"Polygon","coordinates":[[[west,south],[west+.010,south],[west+.010,south+.010],[west,south+.010],[west,south]]]}
             fence=Geofence(id=uuid4(),farm_id=farm.id,sector_id=sector.id,name=name+" · Simulación",version=1,geometry=func.ST_SetSRID(func.ST_GeomFromGeoJSON(json.dumps(geometry)),4326),active=True,created_at=since)

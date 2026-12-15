@@ -4,6 +4,10 @@ Sistema de monitoreo ganadero con telemetría LoRa, geocercas PostGIS, flujo vet
 
 GeoCattle resuelve el control diario de ganado bovino en zonas con conectividad intermitente: registra lecturas de collares ESP32 por radio LoRa (recepción directa USB o malla de gateways), evalúa salida de potrero, batería y estado de señal, separa la gestión por predio y rol, y mantiene el PC del campo como fuente principal frente a un servidor espejo web cuando se necesita acceso remoto.
 
+**[Probar la demo](https://geocattle.vercel.app)**: entra con un clic como dueño, veterinario o trabajador. Usa 70 animales y collares simulados que se mueven por la misma vía que las lecturas reales, y vuelve a sus datos iniciales cuando nadie la usa.
+
+GeoCattle es un **proyecto de título** de Ingeniería en Informática, desarrollado por Boris Baier y Fabián Del Villar.
+
 ![Panel principal del dueño en GeoCattle](docs/evidencias/revision-2026-10-23/GeoCattle-perfil-dueno-QA.png)
 
 ## Desarrollo local en el puerto 8084
@@ -103,6 +107,14 @@ python -m unittest qa.test_capture_startup qa.test_serial_receiver qa.test_captu
 ```
 
 El flujo de integración continua está definido en [.github/workflows/validacion.yml](.github/workflows/validacion.yml).
+
+## Demo pública
+
+[`vercel.json`](vercel.json) publica la web junto a un contenedor ([`Dockerfile.demo`](Dockerfile.demo)) con la API, el worker y el movimiento de collares. Todas las copias comparten un servidor PostgreSQL con PostGIS exclusivo de la demo.
+
+- `POST /api/v1/auth/demo` abre una cuenta ficticia sin contraseña. La ruta se monta solo con `DEMO_MODE=true`, que exige `APP_ENV=simulation`.
+- `geocattle.demo_prepare` mantiene dos bases propias, `geocattle_demo_template` y `geocattle_demo`, y no toca otras. Al iniciar, vuelve a clonar la segunda con las fechas al día si nadie ingresó en los últimos 20 minutos.
+- La API se conecta con el rol restringido `geocattle_app`. La captura por USB y LoRa y el modo espejo no están disponibles en la demo.
 
 ## Mi aporte y créditos del equipo
 

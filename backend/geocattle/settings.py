@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     app_database_password: str | None = Field(default=None, repr=False)
     app_env: Literal["simulation", "development", "production"] = "development"
     simulation_enabled: bool = False
+    demo_mode: bool = False
     session_secret: str = Field(default="development-change-this-secret-before-use", repr=False)
     mfa_encryption_key: str | None = Field(default=None, repr=False)
     admin_login_mfa: bool = False
@@ -135,6 +136,8 @@ class Settings(BaseSettings):
             raise ValueError("LOCAL_ADMIN_PASSWORD_ONLY requiere APP_ENV=development")
         if self.simulation_enabled and self.app_env != "simulation":
             raise ValueError("SIMULATION_ENABLED requiere APP_ENV=simulation")
+        if self.demo_mode and self.app_env != "simulation":
+            raise ValueError("DEMO_MODE requiere APP_ENV=simulation")
         if self.app_env == "production":
             if not self.cookie_secure or len(self.session_secret) < 32 or self.session_secret.startswith("development") or len(self.ingest_key) < 32 or self.ingest_key.startswith("development"):
                 raise ValueError("Producción requiere COOKIE_SECURE y secretos únicos de al menos 32 caracteres")

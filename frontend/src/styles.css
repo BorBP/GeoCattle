@@ -1382,3 +1382,13 @@ button, a, summary, select {
     scroll-behavior: auto !important;
   }
 }
+
+/* Demo pública (VITE_DEMO_MODE) */
+.demo-access { display: grid; gap: 10px; margin-top: 24px; }
+.demo-access .button { width: 100%; height: auto; min-height: 60px; padding: 10px 16px; justify-content: flex-start; text-align: left; white-space: normal; }
+.demo-access .button strong, .demo-access .button small { display: block; }
+.demo-access .button small { margin-top: 2px; font-weight: 400; }
+.demo-access > p { margin: 8px 0 0; font-size: 13px; line-height: 1.6; }
+.demo-access > .demo-error { color: #a3261c; }
+.demo-paused { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 100dvh; padding: 24px; text-align: center; }
+.demo-paused h1, .demo-paused p { margin: 0; }
