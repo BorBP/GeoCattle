@@ -9,7 +9,7 @@ COPY backend/geocattle geocattle
 COPY adapters /app/adapters
 COPY database /database
 COPY infrastructure/demo-entrypoint.sh ./
-RUN pip install --no-cache-dir --no-deps -e .
+RUN pip install --no-cache-dir --no-deps -e . && python -m compileall -q geocattle adapters
 USER app
 EXPOSE 8080
 CMD ["sh", "demo-entrypoint.sh"]
